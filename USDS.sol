@@ -75,17 +75,21 @@ contract USDS is IUSDS {
         require(amount>0, "USDS: amount must be greater than 0");
 
         IBRC20(USDT).transferFrom(msg.sender, address(this), amount);
-        balances[msg.sender] = amount;
-        totalSupply += amount;
+        uint256 usdsAmount = amount * 1e12;
+        balances[msg.sender] += usdsAmount;
+        totalSupply += usdsAmount;
 
-        emit Mint(msg.sender, amount);
+        emit Mint(msg.sender, usdsAmount);
     }
 
     function burn(uint256 amount) external override {
         require(amount>0, "USDS: amount must be greater than 0");
 
+        uint256 usdtAmount = amount / 1e12;
+        require(usdtAmount > 0, "USDS: amount too small");
+
         transfer(address(0), amount);
-        IBRC20(USDT).transfer(msg.sender, amount);
+        require(IBRC20(USDT).transfer(msg.sender, usdtAmount), "USDS: USDT transfer failed");
 
         emit Burn(msg.sender, amount);
     }
