@@ -74,8 +74,11 @@ contract USDS is IUSDS {
     function mint(uint256 amount) external override {
         require(amount>0, "USDS: amount must be greater than 0");
 
-        IBRC20(USDT).transferFrom(msg.sender, address(this), amount);
-        balances[msg.sender] = amount;
+        require(
+            IBRC20(USDT).transferFrom(msg.sender, address(this), amount),
+            "USDS: USDT transferFrom failed"
+        );
+        balances[msg.sender] += amount;
         totalSupply += amount;
 
         emit Mint(msg.sender, amount);
