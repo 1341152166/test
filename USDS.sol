@@ -75,7 +75,7 @@ contract USDS is IUSDS {
         require(amount>0, "USDS: amount must be greater than 0");
 
         IBRC20(USDT).transferFrom(msg.sender, address(this), amount);
-        balances[msg.sender] = amount;
+        balances[msg.sender] += amount;
         totalSupply += amount;
 
         emit Mint(msg.sender, amount);
@@ -85,6 +85,7 @@ contract USDS is IUSDS {
         require(amount>0, "USDS: amount must be greater than 0");
 
         transfer(address(0), amount);
+        totalSupply -= amount;
         IBRC20(USDT).transfer(msg.sender, amount);
 
         emit Burn(msg.sender, amount);
